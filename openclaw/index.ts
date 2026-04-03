@@ -1238,6 +1238,15 @@ function registerHooks(
   // ========================================================================
   // SKILLS MODE: Agentic memory via before_prompt_build
   // ========================================================================
+  // Agent filtering: only run hooks for explicitly enabled agents (empty = all)
+  const _enabledAgents = Array.isArray(cfg.enabledAgents) ? cfg.enabledAgents : [];
+  const _isAgentEnabled = (ctx: any): boolean => {
+    if (_enabledAgents.length === 0) return true;
+    const sk: string = ctx?.sessionKey ?? "";
+    const m = sk.match(/^agent:([^:]+):/);
+    return m ? _enabledAgents.includes(m[1]) : false;
+  };
+
   if (skillsActive) {
     // Use before_prompt_build instead of before_agent_start:
     // - prependSystemContext: static memory protocol (provider-cacheable, no per-turn cost)
@@ -1250,6 +1259,7 @@ function registerHooks(
     // available and the execution is scoped to the correct session.
     api.on("before_prompt_build", async (event: any, ctx: any) => {
       if (!event.prompt || event.prompt.length < 5) return;
+      if (!_isAgentEnabled(ctx)) return;
 
       const trigger = ctx?.trigger ?? undefined;
       const sessionId = ctx?.sessionKey ?? undefined;
@@ -1365,6 +1375,7 @@ function registerHooks(
     let dreamSessionId: string | undefined;
 
     api.on("agent_end", async (event: any, ctx: any) => {
+      if (!_isAgentEnabled(ctx)) return;
       const sessionId = ctx?.sessionKey ?? undefined;
       const trigger = ctx?.trigger ?? undefined;
       if (sessionId) session.setCurrentSessionId(sessionId);
@@ -1429,6 +1440,7 @@ function registerHooks(
   // Auto-recall: inject relevant memories before agent starts
   if (cfg.autoRecall) {
     api.on("before_agent_start", async (event, ctx) => {
+      if (!_isAgentEnabled(ctx)) return;
       if (!event.prompt || event.prompt.length < 5) return;
 
       // Skip non-interactive triggers (cron, heartbeat, automation)
@@ -1561,6 +1573,8 @@ function registerHooks(
   // Auto-capture: store conversation context after agent ends
   if (cfg.autoCapture) {
     api.on("agent_end", async (event, ctx) => {
+      api.logger.info(`openclaw-mem0: agent_end fired, sessionKey=${(ctx as any)?.sessionKey}, enabled=${_isAgentEnabled(ctx)}, success=${event.success}, msgs=${event.messages?.length ?? 0}`);
+      if (!_isAgentEnabled(ctx)) return;
       if (!event.success || !event.messages || event.messages.length === 0) {
         return;
       }

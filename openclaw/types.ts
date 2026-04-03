@@ -32,6 +32,8 @@ export type Mem0Config = {
   needsSetup?: boolean;
   // Agentic harness skills
   skills?: SkillsConfig;
+  // Agent filtering
+  enabledAgents?: string[];
 };
 
 export interface AddOptions {

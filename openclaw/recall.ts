@@ -210,8 +210,13 @@ function formatRecalledMemories(
  */
 export function sanitizeQuery(raw: string): string {
   let cleaned = raw.replace(/Sender\s*\(untrusted metadata\):\s*```json[\s\S]*?```\s*/gi, "");
+  cleaned = cleaned.replace(/Conversation info\s*\(untrusted metadata\):\s*```json[\s\S]*?```\s*/gi, "");
   cleaned = cleaned.replace(/^\[.*?\]\s*/g, "");
   cleaned = cleaned.trim();
+  // Truncate to ~4K chars to prevent embedding context overflow
+  if (cleaned.length > 4096) {
+    cleaned = cleaned.slice(cleaned.length - 4096);
+  }
   return cleaned || raw;
 }
 

@@ -147,6 +147,7 @@ const ALLOWED_KEYS = [
   "enableGraph",
   "searchThreshold",
   "topK",
+  "enabledAgents",
   "oss",
   "skills",
 ];
@@ -217,6 +218,7 @@ export const mem0ConfigSchema = {
         cfg.skills && typeof cfg.skills === "object" && !Array.isArray(cfg.skills)
           ? (cfg.skills as Mem0Config["skills"])
           : undefined,
+      enabledAgents: Array.isArray(cfg.enabledAgents) ? cfg.enabledAgents as string[] : [],
     };
   },
 };

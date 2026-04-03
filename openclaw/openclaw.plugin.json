@@ -70,6 +70,11 @@
       "advanced": true,
       "help": "Optional. Configure custom embedder, vector store, LLM, or history DB for open-source mode. Has sensible defaults — only override what you need."
     },
+    "enabledAgents": {
+      "label": "Enabled Agents",
+      "advanced": true,
+      "help": "List of agent IDs to enable memory hooks for. Empty array = all agents."
+    },
     "skills": {
       "label": "Agentic Memory Skills",
       "advanced": true,
@@ -166,6 +171,12 @@
           "historyDbPath": {
             "type": "string"
           }
+        }
+      },
+      "enabledAgents": {
+        "type": "array",
+        "items": {
+          "type": "string"
         }
       },
       "skills": {
